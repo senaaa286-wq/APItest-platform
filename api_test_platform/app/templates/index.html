@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>接口测试平台</title>
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">API</div>
+          <div>
+            <h1>接口测试平台</h1>
+            <p>Python FastAPI</p>
+          </div>
+        </div>
+        <nav class="nav" aria-label="主导航">
+          <button class="nav-button active" data-page="dashboard">总览</button>
+          <button class="nav-button" data-page="projects">项目管理</button>
+          <button class="nav-button" data-page="environments">环境管理</button>
+          <button class="nav-button" data-page="debug">接口调试</button>
+          <button class="nav-button" data-page="cases">用例管理</button>
+          <button class="nav-button" data-page="suites">测试套件执行</button>
+          <button class="nav-button" data-page="reports">测试报告</button>
+        </nav>
+      </aside>
+
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <span class="eyebrow">API TEST</span>
+            <h2 id="page-title">总览</h2>
+          </div>
+          <div class="topbar-actions">
+            <div id="current-user" class="user-chip">未登录</div>
+            <button id="logout-button" class="secondary" type="button">退出登录</button>
+            <div id="status" class="status">连接中</div>
+          </div>
+        </header>
+
+        <section id="dashboard" class="page active">
+          <div class="stats-grid">
+            <div class="stat">
+              <span>项目</span>
+              <strong id="stat-projects">0</strong>
+            </div>
+            <div class="stat">
+              <span>环境</span>
+              <strong id="stat-envs">0</strong>
+            </div>
+            <div class="stat">
+              <span>用例</span>
+              <strong id="stat-cases">0</strong>
+            </div>
+            <div class="stat">
+              <span>套件</span>
+              <strong id="stat-suites">0</strong>
+            </div>
+          </div>
+          <div class="surface">
+            <div class="section-head">
+              <h3>最近执行</h3>
+              <button class="secondary" data-page-jump="reports">查看报告</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>状态</th>
+                    <th>总数</th>
+                    <th>通过</th>
+                    <th>失败</th>
+                    <th>耗时</th>
+                    <th>时间</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-runs"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="projects" class="page">
+          <div class="module-grid">
+            <form id="project-form" class="surface form-panel">
+              <div class="section-head compact">
+                <h3 id="project-form-title">新建项目</h3>
+                <button class="secondary hidden" id="cancel-project-edit" type="button">取消编辑</button>
+              </div>
+              <label>项目名称<input id="project-name" name="name" required maxlength="80"></label>
+              <label>项目描述<textarea id="project-description" name="description" rows="4"></textarea></label>
+              <button id="project-submit" type="submit">创建项目</button>
+            </form>
+            <div class="surface">
+              <div class="section-head">
+                <h3>项目列表</h3>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>名称</th>
+                      <th>描述</th>
+                      <th>创建时间</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="project-table"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="environments" class="page">
+          <div class="module-grid">
+            <form id="env-form" class="surface form-panel">
+              <div class="section-head compact">
+                <h3 id="env-form-title">新建环境</h3>
+                <button class="secondary hidden" id="cancel-env-edit" type="button">取消编辑</button>
+              </div>
+              <label>所属项目<select id="env-project" required></select></label>
+              <label>环境名称<input id="env-name" required maxlength="80"></label>
+              <label>Base URL<input id="env-base-url" required placeholder="https://api.example.com"></label>
+              <label>环境变量 JSON<textarea id="env-variables" rows="8">{}</textarea></label>
+              <button id="env-submit" type="submit">保存环境</button>
+            </form>
+            <div class="surface">
+              <div class="section-head">
+                <h3>环境列表</h3>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>项目</th>
+                      <th>名称</th>
+                      <th>Base URL</th>
+                      <th>变量</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="env-table"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="debug" class="page">
+          <div class="debug-layout">
+            <form id="debug-form" class="surface form-panel">
+              <h3>接口调试</h3>
+              <div class="inline-fields">
+                <label>环境<select id="debug-env"></select></label>
+                <label>方法<select id="debug-method"></select></label>
+              </div>
+              <label>URL / Path<input id="debug-url" required placeholder="/posts/{{post_id}}"></label>
+              <label>Headers JSON<textarea id="debug-headers" rows="5">{}</textarea></label>
+              <label>Query JSON<textarea id="debug-query" rows="4">{}</textarea></label>
+              <label>Body<textarea id="debug-body" rows="8"></textarea></label>
+              <button type="submit">发送请求</button>
+            </form>
+            <div class="surface response-panel">
+              <div class="section-head">
+                <h3>响应结果</h3>
+                <button class="secondary" id="clear-debug" type="button">清空</button>
+              </div>
+              <pre id="debug-output">等待请求</pre>
+            </div>
+          </div>
+        </section>
+
+        <section id="cases" class="page">
+          <div class="module-grid">
+            <form id="case-form" class="surface form-panel wide-form">
+              <div class="section-head compact">
+                <h3 id="case-form-title">新建用例</h3>
+                <button class="secondary hidden" id="cancel-case-edit" type="button">取消编辑</button>
+              </div>
+              <div class="inline-fields">
+                <label>所属项目<select id="case-project" required></select></label>
+                <label>方法<select id="case-method"></select></label>
+              </div>
+              <label>用例名称<input id="case-name" required maxlength="120"></label>
+              <label>Path / URL<input id="case-path" required placeholder="/posts/{{post_id}}"></label>
+              <label>Headers JSON<textarea id="case-headers" rows="4">{}</textarea></label>
+              <label>Query JSON<textarea id="case-query" rows="4">{}</textarea></label>
+              <label>Body<textarea id="case-body" rows="6"></textarea></label>
+              <div class="section-head compact">
+                <h3>变量提取</h3>
+                <button class="secondary" id="fill-extractor-example" type="button">填入示例</button>
+              </div>
+              <textarea id="case-extractors" rows="6">[]</textarea>
+              <div class="section-head compact">
+                <h3>断言配置</h3>
+                <button class="secondary" id="fill-assertion-example" type="button">填入示例</button>
+              </div>
+              <textarea id="case-assertions" rows="7">[]</textarea>
+              <button id="case-submit" type="submit">保存用例</button>
+            </form>
+            <div class="surface">
+              <div class="section-head">
+                <h3>用例列表</h3>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>项目</th>
+                      <th>名称</th>
+                      <th>方法</th>
+                      <th>Path</th>
+                      <th>提取</th>
+                      <th>断言</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="case-table"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="suites" class="page">
+          <div class="module-grid">
+            <form id="suite-form" class="surface form-panel">
+              <h3>新建套件</h3>
+              <label>所属项目<select id="suite-project" required></select></label>
+              <label>套件名称<input id="suite-name" required maxlength="120"></label>
+              <div>
+                <div class="field-title">选择用例</div>
+                <div id="suite-case-list" class="check-list"></div>
+              </div>
+              <button type="submit">保存套件</button>
+            </form>
+            <div class="surface">
+              <div class="section-head">
+                <h3>套件执行</h3>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>项目</th>
+                      <th>名称</th>
+                      <th>用例数</th>
+                      <th>运行环境</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="suite-table"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="reports" class="page">
+          <div class="report-layout">
+            <div class="surface">
+              <div class="section-head">
+                <h3>报告列表</h3>
+                <button class="secondary" id="refresh-reports" type="button">刷新</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>状态</th>
+                      <th>总数</th>
+                      <th>通过</th>
+                      <th>失败</th>
+                      <th>耗时</th>
+                      <th>时间</th>
+                    </tr>
+                  </thead>
+                  <tbody id="report-table"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="surface">
+              <div class="section-head">
+                <h3>报告详情</h3>
+              </div>
+              <div id="report-detail" class="report-detail">请选择一条报告</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="/static/cursor-effects.js"></script>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

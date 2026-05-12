@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>登录 - 接口测试平台</title>
+    <link rel="stylesheet" href="/static/login.css">
+  </head>
+  <body>
+    <main class="auth-page">
+      <section class="auth-copy" aria-label="平台信息">
+        <div class="auth-badge">API TEST PLATFORM</div>
+        <h1>接口测试平台</h1>
+        <p>管理项目、环境、用例与套件执行报告，把接口验证流程收进一个清爽的工作台。</p>
+      </section>
+
+      <section class="auth-card" aria-label="登录注册">
+        <div class="auth-tabs">
+          <button class="tab-button active" data-auth-mode="login" type="button">登录</button>
+          <button class="tab-button" data-auth-mode="register" type="button">注册</button>
+        </div>
+        <form id="auth-form">
+          <h2 id="auth-title">欢迎回来</h2>
+          <label>
+            用户名
+            <input id="username" name="username" autocomplete="username" required value="admin">
+          </label>
+          <label>
+            密码
+            <input id="password" name="password" type="password" autocomplete="current-password" required value="123456">
+          </label>
+          <button id="auth-submit" type="submit">登录</button>
+          <p id="auth-message" role="status" aria-live="polite">初始账号：admin，密码：123456</p>
+        </form>
+      </section>
+    </main>
+    <script src="/static/cursor-effects.js"></script>
+    <script src="/static/login.js"></script>
+  </body>
+</html>
